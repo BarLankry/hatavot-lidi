@@ -132,6 +132,48 @@ h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
 .foot a{color:inherit}
 .err{background:#fff3f0;color:#a6341b;border-radius:16px;padding:14px;margin-bottom:14px;display:none}
 [hidden]{display:none!important}
+/* ---- tap targets + detail sheet ---- */
+.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.tap:active{transform:scale(.97)}
+.tap:focus-visible{outline:3px solid var(--rain);outline-offset:2px}
+.main.tap:focus-visible{outline-color:#fff}
+.h.tap:hover,.dayrow.tap:hover{background:var(--bg)}
+.dayrow{border-radius:12px;padding-inline:6px;margin-inline:-6px}
+.dayrow .chev{color:var(--mute);font-size:18px;line-height:1}
+.leg.tap:hover{border-color:var(--rain)}
+.chip.tap:hover{filter:brightness(.96)}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.hero .hint{color:rgba(255,255,255,.8);margin-top:6px;display:flex;align-items:center;gap:4px}
+.sbg{position:fixed;inset:0;background:rgba(6,16,32,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.sbg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;margin:0 auto;max-width:760px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:10px max(5vw,18px) calc(26px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);z-index:51;box-shadow:0 -12px 40px rgba(0,0,0,.25);--cloud:#c9d6e4;--cloud2:#a9bacd}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.shd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.shd svg.ic{width:52px;height:52px;flex:none}
+.shd h3{margin:0;font-size:22px;line-height:1.2}
+.shd .sub2{color:var(--mute);font-size:15px}
+.shd .x{margin-inline-start:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.st{background:var(--bg);border-radius:16px;padding:12px}
+.st .l{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.st .v{font-size:22px;font-weight:500;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .n{font-size:13px;color:var(--mute)}
+.arrow{display:inline-block;width:16px;height:16px}
+.sec{font-size:15px;font-weight:500;color:var(--mute);margin:18px 0 8px}
+.chart{position:relative;height:200px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.tbl th{font-weight:500;color:var(--mute);font-size:13px;text-align:start;padding:6px 4px}
+.tbl td{padding:8px 4px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl tr.hl td{background:var(--bg);font-weight:500}
+.tbl svg{width:26px;height:26px;vertical-align:middle}
+.mini{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.mini::-webkit-scrollbar{display:none}
+.mini .h{width:58px;padding:8px 0}
+.why{margin:0;color:var(--mute)}
+.ochip{display:flex;flex-wrap:wrap;gap:8px}
+body.lock{overflow:hidden}
 @media(max-width:600px){.main{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.legs{gap:8px}.leg{padding:12px}.leg .lt{font-size:32px}.dayrow{grid-template-columns:54px 30px 34px minmax(0,1fr) 34px;gap:8px}.rstop b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -145,11 +187,12 @@ h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
       <div class="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="place">תל אביב-יפו</span></div>
       <button class="locbtn" id="locbtn" type="button">המיקום שלי</button>
     </div>
-    <div class="main">
+    <div class="main tap" id="nowbtn" role="button" tabindex="0" aria-label="פרטים על מזג האוויר עכשיו">
       <div>
         <div class="temp" id="temp">--°</div>
         <div class="cond" id="cond">טוען…</div>
         <div class="sub" id="sub"></div>
+        <div class="hint">לחץ לפרטים ›</div>
       </div>
       <div class="scene" id="scene"></div>
     </div>
@@ -157,7 +200,7 @@ h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
 </header>
 <main>
   <div class="err" id="err"></div>
-  <section class="card rainc" id="rainc" hidden aria-live="polite">
+  <section class="card rainc tap" id="rainc" hidden aria-live="polite" role="button" tabindex="0">
     <canvas id="rfx" aria-hidden="true"></canvas>
     <div class="rhead"><span class="live" id="rlive"></span><h3 id="rtitle"></h3></div>
     <div class="rstop" id="rstop"></div>
@@ -172,19 +215,25 @@ h2{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px}
     <div class="chips" id="chips"></div>
   </section>
   <section class="card" style="--d:2">
-    <h2>היום שלך</h2>
+    <h2>היום שלך <span class="hint">· לחץ על כרטיס לפירוט שעה-שעה</span></h2>
     <div class="legs" id="legs"></div>
   </section>
   <section class="card" style="--d:3">
-    <h2>24 השעות הקרובות</h2>
+    <h2>24 השעות הקרובות <span class="hint">· לחץ על שעה</span></h2>
     <div class="hours" id="hours"></div>
   </section>
   <section class="card" style="--d:4">
-    <h2>7 ימים</h2>
+    <h2>7 ימים <span class="hint">· לחץ על יום לגרף ולמה ללבוש בו</span></h2>
     <div id="days"></div>
   </section>
   <div class="foot">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> · עודכן <span id="upd">—</span></div>
 </main>
+<div class="sbg" id="sbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle" hidden>
+  <div class="grab"></div>
+  <div class="shd"><span id="sicon"></span><div><h3 id="stitle"></h3><div class="sub2" id="ssub"></div></div><button class="x" id="sclose" type="button" aria-label="סגור">×</button></div>
+  <div id="sbody"></div>
+</div>
 <script>
 {
 const HOME={lat:32.05,lon:34.78,name:'תל אביב-יפו'};
@@ -259,7 +308,7 @@ const G={
  shoe:'<path d="M4 12l6-1 5 5 11 2a3 3 0 0 1 3 3v3H4z" fill="currentColor" opacity=".9"/>',
  glass:'<path d="M3 13h26M7 13a5 5 0 0 0 10 0M17 13a5 5 0 0 0 10 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
 };
-const chip=(g,t,alert)=>`<span class="chip${alert?' alert':''}"><svg viewBox="0 0 32 32">${G[g]}</svg>${esc(t)}</span>`;
+const chip=(g,t,alert)=>`<span class="chip tap${alert?' alert':''}" role="button" tabindex="0" data-c="${g}"><svg viewBox="0 0 32 32">${G[g]}</svg>${esc(t)}</span>`;
 
 /* outfit rules — same logic as the 8:15 phone notification */
 function outfit(m,e){
@@ -281,8 +330,8 @@ function outfit(m,e){
   return{head,txt,chips:ch.join('')};
 }
 
-function leg(d,lbl,when){
-  return `<div class="leg"><div class="lbl">${lbl}</div><div class="when">${when}</div>
+function leg(d,lbl,when,key){
+  return `<div class="leg tap" role="button" tabindex="0" data-leg="${key}"><div class="lbl">${lbl}</div><div class="when">${when}</div>
   <div class="lt">${Math.round(d.t)}°</div>
   <div class="ld">מרגיש <b>${Math.round(d.feel)}°</b> · גשם <b>${d.rain}%</b><br>רוח <b>${Math.round(d.wind)}</b> קמ״ש</div></div>`;
 }
@@ -359,17 +408,21 @@ function countTo(el,to){
   requestAnimationFrame(step);
 }
 
-let lastHours='',lastDays='';
+let lastHours='',lastDays='',W=null; const S={};
+/* outfit inputs for any day: leaving 08:30, coming home 17:00–18:00 */
+function legsFor(H,day){
+  const idx=t=>H.time.indexOf(t);
+  const at=(h,m)=>{const i=idx(`${day}T${String(h).padStart(2,'0')}:00`); const f=m/60, g=k=>H[k][i]+(H[k][i+1]-H[k][i])*f;
+    return{t:g('temperature_2m'),feel:g('apparent_temperature'),wind:g('wind_speed_10m'),rain:Math.max(H.precipitation_probability[i],H.precipitation_probability[i+1]),precip:H.precipitation[i]+H.precipitation[i+1],uv:Math.max(...H.uv_index.slice(i,i+5))}};
+  const a=at(17,0),b=at(18,0);
+  return{m:at(8,30),e:{t:(a.t+b.t)/2,feel:Math.min(a.feel,b.feel),wind:Math.max(a.wind,b.wind),rain:Math.max(a.rain,b.rain),precip:a.precip+b.precip,uv:0}};
+}
 function render(w,name){
   const H=w.hourly, C=w.current, D=w.daily;
   const now=new Date(C.time), late=+C.time.slice(11,13)>=18;
   const today=late?D.time[1]:C.time.slice(0,10), dl=late?' (מחר)':'';
-  const idx=t=>H.time.indexOf(t);
-  const at=(h,m)=>{ // value at today h:m, interpolated between hours
-    const i=idx(`${today}T${String(h).padStart(2,'0')}:00`); const f=m/60, g=k=>H[k][i]+(H[k][i+1]-H[k][i])*f;
-    return{t:g('temperature_2m'),feel:g('apparent_temperature'),wind:g('wind_speed_10m'),rain:Math.max(H.precipitation_probability[i],H.precipitation_probability[i+1]),precip:H.precipitation[i]+H.precipitation[i+1],uv:Math.max(...H.uv_index.slice(i,i+5))}};
-  const ev=()=>{const a=at(17,0),b=at(18,0);return{t:(a.t+b.t)/2,feel:Math.min(a.feel,b.feel),wind:Math.max(a.wind,b.wind),rain:Math.max(a.rain,b.rain),precip:a.precip+b.precip,uv:0}};
-  const m=at(8,30), e=ev();
+  W=w; S.today=today; S.dl=dl;
+  const {m,e}=legsFor(H,today);
   const R=rainInfo(w), wetNow=R&&R.state=='now';
   let code=C.weather_code;
   if(wetNow&&!['rain','storm'].includes(kind(code)))code=R.mmh<2.5?61:R.mmh<7.6?63:65; // radar says it rains: show rain
@@ -384,26 +437,174 @@ function render(w,name){
   renderRain(R);
   const o=outfit(m,e);
   $('ohead').textContent=o.head; $('otext').textContent=o.txt; $('chips').innerHTML=o.chips;
-  $('legs').innerHTML=leg(m,'יציאה לעבודה'+dl,'08:30')+leg(e,'חזרה הביתה'+dl,'17:00–18:00');
+  $('legs').innerHTML=leg(m,'יציאה לעבודה'+dl,'08:30','m')+leg(e,'חזרה הביתה'+dl,'17:00–18:00','e');
   document.querySelector('.outfit h2').textContent=late?'מה ללבוש מחר':'מה ללבוש היום';
   const i0=Math.max(0,H.time.findIndex(t=>new Date(t)>now)-1);
   const hrs=H.time.slice(i0,i0+24).map((t,j)=>{const i=i0+j,p=H.precipitation_probability[i];
-    return `<div class="h${j?'':' now'}" style="--i:${j}"><div class="hh">${j?t.slice(11,16):'עכשיו'}</div>${icon(j?H.weather_code[i]:code,!!H.is_day[i])}<div class="ht">${Math.round(j?H.temperature_2m[i]:C.temperature_2m)}°</div><div class="hp">${p>=20?p+'%':''}</div></div>`}).join('');
+    return `<div class="h tap${j?'':' now'}" style="--i:${j}" role="button" tabindex="0" data-i="${i}" aria-label="${j?t.slice(11,16):'עכשיו'}"><div class="hh">${j?t.slice(11,16):'עכשיו'}</div>${icon(j?H.weather_code[i]:code,!!H.is_day[i])}<div class="ht">${Math.round(j?H.temperature_2m[i]:C.temperature_2m)}°</div><div class="hp">${p>=20?p+'%':''}</div></div>`}).join('');
   if(hrs!==lastHours){$('hours').innerHTML=hrs;lastHours=hrs}
   const mn=Math.min(...D.temperature_2m_min), mx=Math.max(...D.temperature_2m_max), span=Math.max(1,mx-mn);
   const dys=D.time.map((t,i)=>{const dd=new Date(t+'T12:00'),p=D.precipitation_probability_max[i];
-    return `<div class="dayrow" style="--i:${i}"><span class="dn">${i?DAYS[dd.getDay()]:'היום'}</span><span>${icon(D.weather_code[i])}</span><span class="lo">${Math.round(D.temperature_2m_min[i])}°</span>
-    <div><div class="range"><i style="--i:${i};right:${(D.temperature_2m_min[i]-mn)/span*100}%;left:${100-(D.temperature_2m_max[i]-mn)/span*100}%"></i></div>${p>=20?`<span class="rp">${p}% גשם</span>`:''}</div><span class="hi">${Math.round(D.temperature_2m_max[i])}°</span></div>`}).join('');
+    return `<div class="dayrow tap" style="--i:${i}" role="button" tabindex="0" data-d="${i}"><span class="dn">${i?DAYS[dd.getDay()]:'היום'}</span><span>${icon(D.weather_code[i])}</span><span class="lo">${Math.round(D.temperature_2m_min[i])}°</span>
+    <div><div class="range"><i style="--i:${i};right:${(D.temperature_2m_min[i]-mn)/span*100}%;left:${100-(D.temperature_2m_max[i]-mn)/span*100}%"></i></div>${p>=20?`<span class="rp">${p}% גשם</span>`:''}</div><span class="hi">${Math.round(D.temperature_2m_max[i])}° <span class="chev">‹</span></span></div>`}).join('');
   if(dys!==lastDays){$('days').innerHTML=dys;lastDays=dys}
   $('upd').textContent=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 }
 
+/* ================= details on tap ================= */
+const DIRS=['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
+const dirName=d=>DIRS[Math.round(((d%360)+360)%360/45)%8];
+const arrow=d=>`<svg class="arrow" viewBox="0 0 16 16" style="transform:rotate(${d+180}deg)"><path d="M8 1l4 10-4-2.5L4 11z" fill="currentColor"/></svg>`; // points where the wind blows TO
+const st=(l,v,n='')=>`<div class="st"><div class="l">${l}</div><div class="v">${v}</div>${n?`<div class="n">${n}</div>`:''}</div>`;
+const R0=x=>Math.round(x);
+const uvTxt=u=>u<3?'נמוך':u<6?'בינוני':u<8?'גבוה':u<11?'גבוה מאוד':'קיצוני';
+const humTxt=h=>h<35?'יבש':h<65?'נוח':h<80?'לח':'לח מאוד';
+const windTxt=w=>w<12?'חלשה':w<25?'מתונה':w<40?'ערה':'חזקה';
+const dayName=(d,i)=>i==0?'היום':i==1?'מחר':'יום '+DAYS[new Date(d+'T12:00').getDay()];
+const dmy=d=>{const [y,mo,da]=d.split('-');return `${+da}.${+mo}`};
+let lastFocus=null;
+function openSheet(ic,title,sub,html,after){
+  lastFocus=document.activeElement;
+  $('sheet').dataset.day=S.sheetDay||S.today; S.sheetDay=null;
+  $('sicon').innerHTML=ic?ic.replace('<svg','<svg class="ic"'):''; $('stitle').textContent=title; $('ssub').textContent=sub||''; $('sbody').innerHTML=html;
+  const sh=$('sheet'); sh.hidden=false; sh.scrollTop=0; document.body.classList.add('lock');
+  requestAnimationFrame(()=>{sh.classList.add('on');$('sbg').classList.add('on');$('sclose').focus({preventScroll:true});if(after)after()});
+}
+function closeSheet(){
+  const sh=$('sheet'); if(sh.hidden)return;
+  sh.classList.remove('on');$('sbg').classList.remove('on');document.body.classList.remove('lock');
+  setTimeout(()=>{if(!sh.classList.contains('on'))sh.hidden=true},350);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+}
+/* temperature line + rain bars for hours [a,b) */
+function dayChart(a,b,nowI){
+  const H=W.hourly, el=$('dchart'); if(!el)return;
+  const draw=()=>{
+    const w=el.clientWidth, h=el.clientHeight, pad=22, top=26, bot=40;
+    const T=H.temperature_2m.slice(a,b), P=H.precipitation_probability.slice(a,b), n=T.length;
+    const lo=Math.min(...T)-1, hi=Math.max(...T)+1, X=i=>pad+(w-2*pad)*i/(n-1), Y=v=>top+(h-top-bot)*(1-(v-lo)/(hi-lo));
+    const line=T.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    const bw=Math.max(3,(w-2*pad)/n*.55);
+    let s=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient></defs>`;
+    s+=P.map((p,i)=>p>0?`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(h-bot+4+ (1-p/100)*(bot-22)).toFixed(1)}" width="${bw.toFixed(1)}" height="${(p/100*(bot-22)).toFixed(1)}" rx="2" fill="var(--rain)" opacity="${.25+.6*p/100}"/>`:'').join('');
+    s+=`<path d="${line}L${X(n-1)} ${h-bot}L${X(0)} ${h-bot}Z" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(nowI!=null&&nowI>=a&&nowI<b)s+=`<line x1="${X(nowI-a)}" x2="${X(nowI-a)}" y1="${top-8}" y2="${h-bot}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(nowI-a)}" y="${top-12}" text-anchor="middle" font-size="12" fill="var(--mute)">עכשיו</text>`;
+    const step=w<520?6:3;
+    for(let i=0;i<n;i+=step){s+=`<circle cx="${X(i)}" cy="${Y(T[i])}" r="3.5" fill="#ff8a3d"/><text x="${X(i)}" y="${Y(T[i])-10}" text-anchor="middle" font-size="13" font-weight="500" fill="var(--ink)">${R0(T[i])}°</text><text x="${X(i)}" y="${h-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${H.time[a+i].slice(11,16)}</text>`}
+    el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="טמפרטורה וסיכוי לגשם לאורך היום">${s}</svg>`;
+  };
+  draw(); new ResizeObserver(draw).observe(el);
+}
+function hoursTable(a,b,hl){
+  const H=W.hourly;
+  return `<table class="tbl"><thead><tr><th>שעה</th><th></th><th>טמפ׳</th><th>מרגיש</th><th>גשם</th><th>רוח</th></tr></thead><tbody>`+
+    H.time.slice(a,b).map((t,j)=>{const i=a+j;return `<tr class="${hl&&hl.includes(t.slice(11,16))?'hl':''}"><td>${t.slice(11,16)}</td><td>${icon(H.weather_code[i],!!H.is_day[i])}</td><td>${R0(H.temperature_2m[i])}°</td><td>${R0(H.apparent_temperature[i])}°</td><td>${H.precipitation_probability[i]}%</td><td>${R0(H.wind_speed_10m[i])}</td></tr>`}).join('')+'</tbody></table>';
+}
+function detailNow(){
+  const C=W.current, D=W.daily, code=+$('scene').dataset.k.split('|')[0];
+  const html=`<div class="stats">
+    ${st('מרגיש כמו',R0(C.apparent_temperature)+'°',C.apparent_temperature<C.temperature_2m-1?'קר יותר בגלל רוח/לחות':C.apparent_temperature>C.temperature_2m+1?'חם יותר בגלל לחות':'')}
+    ${st('לחות',C.relative_humidity_2m+'%',humTxt(C.relative_humidity_2m))}
+    ${st('רוח',`${R0(C.wind_speed_10m)} <small>קמ״ש</small> ${arrow(C.wind_direction_10m)}`,`${windTxt(C.wind_speed_10m)} · מ${dirName(C.wind_direction_10m)} · משבים ${R0(C.wind_gusts_10m)}`)}
+    ${st('UV',(+C.uv_index).toFixed(1),uvTxt(C.uv_index))}
+    ${st('עננות',C.cloud_cover+'%')}
+    ${st('לחץ אוויר',R0(C.pressure_msl),'הקטופסקל')}
+    ${st('זריחה',D.sunrise[0].slice(11,16))}
+    ${st('שקיעה',D.sunset[0].slice(11,16))}
+  </div>`;
+  openSheet(icon(code,!!C.is_day),'עכשיו · '+R0(C.temperature_2m)+'°',CODES[code]||'',html);
+}
+function detailHour(i){
+  const H=W.hourly, t=H.time[i];
+  const html=`<div class="stats">
+    ${st('מרגיש כמו',R0(H.apparent_temperature[i])+'°')}
+    ${st('סיכוי לגשם',H.precipitation_probability[i]+'%',H.precipitation[i]>0?H.precipitation[i].toFixed(1)+' מ״מ':'בלי גשם צפוי')}
+    ${st('רוח',`${R0(H.wind_speed_10m[i])} <small>קמ״ש</small> ${arrow(H.wind_direction_10m[i])}`,`מ${dirName(H.wind_direction_10m[i])} · משבים ${R0(H.wind_gusts_10m[i])}`)}
+    ${st('לחות',H.relative_humidity_2m[i]+'%',humTxt(H.relative_humidity_2m[i]))}
+    ${st('UV',(+H.uv_index[i]).toFixed(1),uvTxt(H.uv_index[i]))}
+    ${st('עננות',H.cloud_cover[i]+'%')}
+    ${st('ראות',H.visibility[i]>=10000?'מעל 10 ק״מ':(H.visibility[i]/1000).toFixed(1)+' ק״מ')}
+  </div><div class="sec">השעות מסביב</div>${hoursTable(Math.max(0,i-2),i+4,[t.slice(11,16)])}`;
+  const d=t.slice(0,10);
+  openSheet(icon(H.weather_code[i],!!H.is_day[i]),`${t.slice(11,16)} · ${R0(H.temperature_2m[i])}°`,`${dayName(d,W.daily.time.indexOf(d))} · ${CODES[H.weather_code[i]]||''}`,html);
+}
+function detailDay(di){
+  const D=W.daily, H=W.hourly, day=D.time[di], a=H.time.indexOf(day+'T00:00');
+  const {m,e}=legsFor(H,day), o=outfit(m,e);
+  const nowI=H.time.indexOf(W.current.time.slice(0,13)+':00');
+  const html=`<div class="sec" style="margin-top:0">טמפרטורה וסיכוי לגשם</div><div class="chart" id="dchart"></div>
+    <div class="sec">מה ללבוש ${di==0?'היום':di==1?'מחר':'ביום הזה'}</div>
+    <h3 style="margin:0 0 4px;font-size:20px">${esc(o.head)}</h3><p class="why">${esc(o.txt)}</p><div class="chips">${o.chips}</div>
+    <div class="stats">
+      ${st('גבוהה',R0(D.temperature_2m_max[di])+'°','נמוכה '+R0(D.temperature_2m_min[di])+'°')}
+      ${st('גשם',D.precipitation_probability_max[di]+'%',D.precipitation_sum[di]>0?'סה״כ '+D.precipitation_sum[di].toFixed(1)+' מ״מ':'יום יבש')}
+      ${st('רוח מקסימלית',R0(D.wind_speed_10m_max[di])+' <small>קמ״ש</small>','משבים עד '+R0(D.wind_gusts_10m_max[di]))}
+      ${st('UV מקסימלי',(+D.uv_index_max[di]).toFixed(1),uvTxt(D.uv_index_max[di]))}
+      ${st('זריחה',D.sunrise[di].slice(11,16))}
+      ${st('שקיעה',D.sunset[di].slice(11,16))}
+    </div>
+    <div class="sec">שעה-שעה</div>${hoursTable(a+6,a+24,['08:00','09:00','17:00','18:00'])}`;
+  S.sheetDay=day;
+  openSheet(icon(D.weather_code[di]),`${dayName(day,di)} · ${dmy(day)}`,CODES[D.weather_code[di]]||'',html,()=>dayChart(a,a+24,nowI));
+}
+function detailLeg(k){
+  const H=W.hourly, a=H.time.indexOf(S.today+'T00:00'), {m,e}=legsFor(H,S.today), d=k=='m'?m:e;
+  const rng=k=='m'?[a+6,a+11]:[a+15,a+21];
+  const html=`<div class="stats">
+    ${st('מרגיש כמו',R0(d.feel)+'°')}
+    ${st('סיכוי לגשם',d.rain+'%',d.precip>0.05?d.precip.toFixed(1)+' מ״מ':'')}
+    ${st('רוח',R0(d.wind)+' <small>קמ״ש</small>',windTxt(d.wind))}
+  </div><div class="sec">${k=='m'?'הבוקר':'אחר הצהריים'} שעה-שעה</div>${hoursTable(rng[0],rng[1],k=='m'?['08:00','09:00']:['17:00','18:00'])}`;
+  openSheet('',k=='m'?'יציאה לעבודה · 08:30'+S.dl:'חזרה הביתה · 17:00–18:00'+S.dl,'',html);
+}
+const RULES=[[28,'חולצה קצרה ומכנס קצר'],[24,'חולצה קצרה ומכנס דק'],[20,'חולצה קצרה וג׳ינס'],[16,'חולצה ארוכה וג׳ינס'],[12,'סווטשירט או ג׳קט קל'],[8,'מעיל'],[-99,'מעיל חם ושכבות']];
+function detailChip(c,day=S.today){
+  const {m,e}=legsFor(W.hourly,day), lo=Math.min(m.feel,e.feel), rain=Math.max(m.rain,e.rain);
+  let title,html;
+  if(c=='umb'||c=='shoe'){title=c=='umb'?'למה מטריה?':'למה נעליים סגורות?';
+    html=`<p class="why">ביציאה (08:30) הסיכוי לגשם ${m.rain}% ובחזרה (17:00–18:00) ${e.rain}%. ההמלצה נותנת מטריה ונעליים סגורות מ-40% ומעלה, או כשצפויים יותר מ-0.2 מ״מ גשם בשעות האלה.</p>`;}
+  else if(c=='wind'){title='למה שכבה חוסמת רוח?';html=`<p class="why">רוח של ${R0(Math.max(m.wind,e.wind))} קמ״ש בשעות שאתה בחוץ. מ-30 קמ״ש הרוח מקררת מורגש, אז עדיף ג׳קט שחוסם רוח.</p>`;}
+  else if(c=='glass'){title='למה משקפי שמש?';html=`<p class="why">מדד ה-UV בבוקר מגיע ל-${(+m.uv).toFixed(1)} (${uvTxt(m.uv)}). מ-6 ומעלה כדאי משקפי שמש.</p>`;}
+  else{title='איך נבחר הבגד?';
+    html=`<p class="why">ההמלצה נקבעת לפי הטמפרטורה ש<b>מרגישים</b> בשעה הקרה מבין היציאה (08:30) והחזרה (17:00–18:00) — ${day==S.today?'היום':'ביום הזה'} ${R0(lo)}°.</p>
+    <table class="tbl" style="margin-top:10px"><thead><tr><th>מרגיש</th><th>מה ללבוש</th></tr></thead><tbody>`+
+    RULES.map((r,i)=>{const top=i?RULES[i-1][0]:null,on=lo>=r[0]&&(top==null||lo<top);return `<tr class="${on?'hl':''}"><td>${r[0]<-50?'מתחת ל-8°':top==null?r[0]+'° ומעלה':r[0]+'°–'+(top-1)+'°'}</td><td>${r[1]}</td></tr>`}).join('')+'</tbody></table>';}
+  openSheet('',title,'',html);
+}
+function detailRain(){
+  const M=W.minutely_15; if(!M)return;
+  const n=Date.now(); let i=Math.max(0,M.time.findIndex(t=>new Date(t)>n)-1);
+  const rows=M.time.slice(i,i+24).map((t,j)=>{const v=(M.precipitation[i+j]||0)*4;return `<tr class="${v>=WET*4?'hl':''}"><td>${hm(t)}</td><td>${v>=WET*4?v.toFixed(1)+' מ״מ/שעה':'יבש'}</td><td>${v>=WET*4?(strength(v)||'בינוני'):''}</td></tr>`}).join('');
+  openSheet(icon(63),'גשם ב-6 השעות הקרובות','כל רבע שעה',`<table class="tbl"><thead><tr><th>זמן</th><th>עוצמה</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
+}
+function onAct(ev){
+  if(!W)return;
+  const t=ev.target.closest('[data-i],[data-d],[data-leg],[data-c],#nowbtn,#rainc'); if(!t)return;
+  if(ev.type=='keydown'){if(ev.key!='Enter'&&ev.key!=' ')return;ev.preventDefault()}
+  if(t.dataset.i!=null)detailHour(+t.dataset.i);
+  else if(t.dataset.d!=null)detailDay(+t.dataset.d);
+  else if(t.dataset.leg)detailLeg(t.dataset.leg);
+  else if(t.dataset.c)detailChip(t.dataset.c);
+  else if(t.id=='nowbtn')detailNow();
+  else if(t.id=='rainc')detailRain();
+}
+for(const el of [$('hero'),document.querySelector('main')]){el.addEventListener('click',onAct);el.addEventListener('keydown',onAct)}
+$('sbody').addEventListener('click',ev=>{const c=ev.target.closest('[data-c]');if(c){const day=$('sheet').dataset.day;closeSheet();setTimeout(()=>{S.sheetDay=day;detailChip(c.dataset.c,day)},360)}});
+$('sclose').addEventListener('click',closeSheet); $('sbg').addEventListener('click',closeSheet);
+addEventListener('keydown',ev=>{if(ev.key=='Escape')closeSheet()});
+{ // swipe the sheet down to close
+  let y0=null; const sh=$('sheet');
+  sh.addEventListener('touchstart',e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}},{passive:true});
+  sh.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;sh.style.transition='';sh.style.transform='';y0=null;if(dy>90)closeSheet()});
+}
+
 async function load(p){
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=Asia%2FJerusalem&forecast_days=7&wind_speed_unit=kmh`
-   +'&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation'
+   +'&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation,relative_humidity_2m,wind_direction_10m,wind_gusts_10m,cloud_cover,pressure_msl,uv_index'
    +'&minutely_15=precipitation&forecast_minutely_15=48'
-   +'&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,uv_index,is_day'
-   +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max';
+   +'&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,uv_index,is_day,relative_humidity_2m,wind_direction_10m,wind_gusts_10m,cloud_cover,visibility'
+   +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max';
   try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);render(await r.json(),p.name);$('err').style.display='none';
     try{localStorage.setItem('wx_last',JSON.stringify(p))}catch(_){}}
   catch(x){console.error(x);$('err').textContent='לא הצלחתי לטעון את התחזית. בדוק חיבור לאינטרנט ונסה שוב.';$('err').style.display='block'}
